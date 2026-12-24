@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>LifeReefs concept walkthrough</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./viewer.css">
+<script type="module" src="./viewer.js"></script>
+</head>
+<body>
+<main id="app" class="app">
+  <div id="stage" class="stage">
+    <canvas id="view" tabindex="0" role="application" aria-label="Concept model (3D render). Drag to orbit, wheel or pinch to zoom, right-drag or two fingers to pan, arrow keys to pan."></canvas>
+    <div id="loading" class="loading done" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <img id="poster" class="poster" alt="" aria-hidden="true" src="data:,">
+      <div class="bar" aria-hidden="true"><span id="loadbar"></span></div>
+    </div>
+    <p id="hint" class="hint" role="status" hidden></p>
+    <div id="tourbox" class="tourbox" role="group" aria-label="Tour" hidden>
+      <p id="tourtext" aria-live="polite"></p>
+      <div class="tourbtns"><span id="tourcount"></span><button type="button" id="tourprev" class="btn">Back</button><button type="button" id="tournext" class="btn">Next</button><button type="button" id="tourend" class="btn">End tour</button></div>
+    </div>
+    <div id="walkbox" class="modebox" role="group" aria-label="Walk" hidden><div><p id="walktip" role="status"></p><p class="small">Concept walkthrough — an illustration, not an engineered prototype</p></div><button type="button" id="walkend" class="btn">Leave walk</button></div>
+    <div id="pad" class="pad" aria-hidden="true" hidden><span id="knob"></span></div>
+    <div id="pullbox" class="modebox" role="group" aria-label="Pull it apart" hidden><label for="pullrange">Pull it apart</label><input type="range" id="pullrange" class="scrub" min="0" max="1000" value="0"><button type="button" id="pullend" class="btn">Put it back</button></div>
+    <div id="actions" class="actions" hidden><button type="button" id="tour" class="btn main">Take the tour</button><button type="button" id="walk" class="btn" disabled>Walk</button><button type="button" id="pull" class="btn">Pull it apart</button><button type="button" id="dusk" class="btn" aria-pressed="false">Dusk</button></div>
+    <div id="picker" class="picker">
+      <h1>Choose a model</h1>
+      <div class="picks">
+        <button type="button" class="pick" data-model="ORG"><img src="./models/ORG_poster.jpg" alt=""><span>Organic-shaped</span></button>
+        <button type="button" class="pick" data-model="SHA"><img src="./models/SHA_poster.jpg" alt=""><span>Sharp-angled</span></button>
+        <button type="button" class="pick" data-model="ANA"><img src="./models/ANA_poster.jpg" alt=""><span>Anatomy model</span></button>
+      </div>
+      <p>Concept model (3D render)</p>
+    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+  </div>
+
+  <header id="top" class="top" hidden>
+    <p class="badge">Concept model (3D render)</p>
+    <div class="top-right">
+      <div class="switch" role="group" aria-label="Model">
+        <button type="button" class="btn seg" data-model="ORG" aria-pressed="true" aria-label="Organic-shaped">Organic-shaped</button>
+        <button type="button" class="btn seg" data-model="SHA" aria-pressed="false" aria-label="Sharp-angled">Sharp-angled</button>
+        <button type="button" class="btn seg" data-model="ANA" aria-pressed="false" aria-label="Anatomy model">Anatomy model</button>
+      </div>
+      <button type="button" id="home" class="btn" aria-label="All models">All models</button>
+      <button type="button" id="reset" class="btn" aria-label="Reset view">Reset view</button>
+    </div>
+  </header>
+
+  <div id="views" class="views" role="group" aria-label="Views" hidden></div>
+
+  <div id="dockwrap" hidden>
+  <section class="dock" aria-label="Construction sequence controls">
+    <div class="transport">
+      <button type="button" id="play" class="btn play" aria-label="Pause">Pause</button>
+      <input type="range" id="scrub" class="scrub" min="0" max="1000" step="1" value="0" aria-label="Scrub the construction sequence">
+    </div>
+    <div id="stages" class="stages" role="group" aria-label="Stage layers"></div>
+    <p class="foot">Concept walkthrough — an illustration, not an engineered prototype</p>
+  </section>
+  </div>
+</main>
+</body>
+</html>
