@@ -1,0 +1,608 @@
+{
+ "contract": "LifeReefs 3D viewer config v6: stages from each glb's node extras lr_stage (0 context, 1-9 stages); a clip named Construction is played when present, its stage windows read from the clip's keys; otherwise the viewer's own sequence runs on 'windows' (seconds, stage 6 double) over 'duration'; phoneFile is loaded on phones and low-memory devices; camera = framing preset (dir, fit factors, optional targetY, optional close move during stages 6-9). tour = five stops (pos, at, fov, text, dusk); start = opening flight start; poster = loading picture. v6: scene = ground, placements and walk map around a model; opening 'apart' shows the finished model coming apart once; lift = how far each layer rises when pulled apart.",
+ "stageLabels": [
+  "Sub-base",
+  "Base deck",
+  "Landscape",
+  "Skeleton",
+  "Structure",
+  "Architecture",
+  "Skin",
+  "Roofs",
+  "Interiors"
+ ],
+ "default": "ORG",
+ "models": [
+  {
+   "id": "ORG",
+   "label": "Organic-shaped",
+   "file": "ORG_r2_phone.glb",
+   "duration": 26.0,
+   "windows": {
+    "1": [
+     0.4,
+     2.9
+    ],
+    "2": [
+     2.9,
+     5.4
+    ],
+    "3": [
+     5.4,
+     7.9
+    ],
+    "4": [
+     7.9,
+     10.4
+    ],
+    "5": [
+     10.4,
+     12.9
+    ],
+    "6": [
+     12.9,
+     17.9
+    ],
+    "7": [
+     17.9,
+     20.4
+    ],
+    "8": [
+     20.4,
+     22.9
+    ],
+    "9": [
+     22.9,
+     25.4
+    ]
+   },
+   "camera": {
+    "dir": [
+     0.62,
+     0.36,
+     1.3
+    ],
+    "fit": 0.45,
+    "fitPortrait": 0.42,
+    "close": {
+     "scale": 0.7,
+     "azimuth": 28,
+     "lift": -0.18
+    },
+    "targetY": 0.2,
+    "shift": [
+     3.2,
+     1.5
+    ]
+   },
+   "phoneFile": "ORG_r2_phone.glb",
+   "tour": [
+    {
+     "pos": [
+      2.9,
+      1.78,
+      17.9
+     ],
+     "at": [
+      -0.6,
+      3.9,
+      -5
+     ],
+     "fov": 62,
+     "text": "Arrive: the shell, the canopy and the pool share one garden."
+    },
+    {
+     "pos": [
+      1.8,
+      2.15,
+      -5.0
+     ],
+     "at": [
+      0.6,
+      5.6,
+      -7.2
+     ],
+     "fov": 74,
+     "text": "Look up: straight ribs carry the shell down to the ground."
+    },
+    {
+     "pos": [
+      -4.6,
+      1.85,
+      -20.6
+     ],
+     "at": [
+      2.2,
+      4.9,
+      -9
+     ],
+     "fov": 60,
+     "text": "The skin: a fluted surface that folds open into arches."
+    },
+    {
+     "pos": [
+      4.6,
+      2.15,
+      -5.6
+     ],
+     "at": [
+      -3,
+      2.9,
+      -7.4
+     ],
+     "fov": 68,
+     "text": "Inside: tree columns hold the ribs around an open floor."
+    },
+    {
+     "pos": [
+      -8.2,
+      1.78,
+      19.4
+     ],
+     "at": [
+      1.5,
+      3.9,
+      -4
+     ],
+     "fov": 58,
+     "text": "The pool at dusk: light lines trace every arch.",
+     "dusk": true
+    }
+   ],
+   "poster": "./models/ORG_poster.jpg",
+   "bytes": {
+    "full": 2358836,
+    "phone": 2358836
+   },
+   "lamps": [
+    [
+     -4,
+     2.4,
+     -6
+    ],
+    [
+     3.5,
+     3,
+     -6
+    ],
+    [
+     0,
+     2.5,
+     -35
+    ]
+   ],
+   "scene": {
+    "site": "site_ORG.glb",
+    "items": "scene_ORG.json",
+    "walk": "walk_ORG.bin",
+    "start": [
+     1.9,
+     -25.5,
+     180
+    ],
+    "hide": [
+     "HS_step_pad.001",
+     "HS_step_pad.002",
+     "HS_step_pad001",
+     "HS_step_pad002",
+     "landscape_148",
+     "landscape_172",
+     "landscape_185",
+     "landscape_209",
+     "landscape_218",
+     "landscape_237",
+     "landscape_250",
+     "landscape_255",
+     "landscape_267",
+     "landscape_286",
+     "landscape_313",
+     "landscape_331",
+     "landscape_334",
+     "landscape_369",
+     "landscape_376",
+     "landscape_379",
+     "landscape_382",
+     "landscape_388",
+     "landscape_433",
+     "landscape_49",
+     "landscape_50",
+     "landscape_51",
+     "landscape_52",
+     "landscape_53",
+     "landscape_54",
+     "landscape_56",
+     "landscape_71",
+     "landscape_76"
+    ]
+   },
+   "pullBack": 0.62
+  },
+  {
+   "id": "SHA",
+   "label": "Sharp-angled",
+   "file": "SHA_r2_phone.glb",
+   "duration": 26.0,
+   "windows": {
+    "1": [
+     0.4,
+     2.9
+    ],
+    "2": [
+     2.9,
+     5.4
+    ],
+    "3": [
+     5.4,
+     7.9
+    ],
+    "4": [
+     7.9,
+     10.4
+    ],
+    "5": [
+     10.4,
+     12.9
+    ],
+    "6": [
+     12.9,
+     17.9
+    ],
+    "7": [
+     17.9,
+     20.4
+    ],
+    "8": [
+     20.4,
+     22.9
+    ],
+    "9": [
+     22.9,
+     25.4
+    ]
+   },
+   "camera": {
+    "dir": [
+     0.52,
+     0.4,
+     1.35
+    ],
+    "fit": 0.4,
+    "fitPortrait": 0.42,
+    "close": {
+     "scale": 0.7,
+     "azimuth": 28,
+     "lift": -0.18,
+     "span": [
+      6,
+      6
+     ],
+     "aim": 6
+    },
+    "targetY": 0.2,
+    "shift": [
+     2.5,
+     1
+    ]
+   },
+   "phoneFile": "SHA_r2_phone.glb",
+   "tour": [
+    {
+     "pos": [
+      2.9,
+      1.78,
+      20.4
+     ],
+     "at": [
+      0,
+      4.6,
+      -5
+     ],
+     "fov": 62,
+     "text": "Arrive: faceted volumes gather around a pool and a garden path."
+    },
+    {
+     "pos": [
+      0.8,
+      2.15,
+      -15.6
+     ],
+     "at": [
+      0.4,
+      4.3,
+      -22
+     ],
+     "fov": 66,
+     "text": "Look up: a frame of folded portals, one after another."
+    },
+    {
+     "pos": [
+      1.4,
+      1.75,
+      2.4
+     ],
+     "at": [
+      -7.6,
+      4.7,
+      -4.6
+     ],
+     "fov": 62,
+     "text": "The skin: flat facets meet in sharp edges and lit openings."
+    },
+    {
+     "pos": [
+      0.8,
+      2.15,
+      -17.5
+     ],
+     "at": [
+      0.2,
+      2.9,
+      -28
+     ],
+     "fov": 62,
+     "text": "Inside: carved ceilings follow the line of the frame."
+    },
+    {
+     "pos": [
+      -8.2,
+      1.78,
+      21.9
+     ],
+     "at": [
+      1,
+      4,
+      -5
+     ],
+     "fov": 58,
+     "text": "The pool at dusk: light lines mark every edge.",
+     "dusk": true
+    }
+   ],
+   "poster": "./models/SHA_poster.jpg",
+   "bytes": {
+    "full": 2308680,
+    "phone": 2308680
+   },
+   "lamps": [
+    [
+     -5,
+     2.6,
+     -4
+    ],
+    [
+     5,
+     2.6,
+     -5
+    ],
+    [
+     0,
+     3,
+     -26
+    ]
+   ],
+   "scene": {
+    "site": "site_SHA.glb",
+    "items": "scene_SHA.json",
+    "walk": "walk_SHA.bin",
+    "start": [
+     -0.5,
+     3.2,
+     -3
+    ],
+    "hide": [
+     "HS_step_pad.003",
+     "HS_step_pad.004",
+     "HS_step_pad003",
+     "HS_step_pad004",
+     "landscape_129",
+     "landscape_134",
+     "landscape_159",
+     "landscape_202",
+     "landscape_218",
+     "landscape_227",
+     "landscape_232",
+     "landscape_234",
+     "landscape_237",
+     "landscape_254",
+     "landscape_255",
+     "landscape_267",
+     "landscape_295",
+     "landscape_299",
+     "landscape_313",
+     "landscape_331",
+     "landscape_334",
+     "landscape_346",
+     "landscape_369",
+     "landscape_382",
+     "landscape_388",
+     "landscape_390",
+     "landscape_409",
+     "landscape_431",
+     "landscape_433",
+     "landscape_56",
+     "landscape_67",
+     "landscape_71"
+    ]
+   },
+   "pullBack": 0.85,
+   "lift": [
+    0,
+    0,
+    0.04,
+    0,
+    0.5,
+    0.72,
+    1.0,
+    1.55,
+    2.5,
+    0.12
+   ]
+  },
+  {
+   "id": "ANA",
+   "label": "Anatomy model",
+   "file": "lr3d_v5b_ANA_p05.glb",
+   "duration": 26.0,
+   "windows": {
+    "1": [
+     0.4,
+     3.2
+    ],
+    "2": [
+     3.2,
+     6.0
+    ],
+    "3": [
+     6.0,
+     6.0
+    ],
+    "4": [
+     6.0,
+     8.8
+    ],
+    "5": [
+     8.8,
+     11.6
+    ],
+    "6": [
+     11.6,
+     17.2
+    ],
+    "7": [
+     17.2,
+     20.0
+    ],
+    "8": [
+     20.0,
+     22.8
+    ],
+    "9": [
+     22.8,
+     25.6
+    ]
+   },
+   "camera": {
+    "dir": [
+     0.7,
+     0.36,
+     1.2
+    ],
+    "fit": 1.55,
+    "fitPortrait": 1.9,
+    "close": null,
+    "targetY": 0.34,
+    "shift": [
+     2.0,
+     1.0
+    ]
+   },
+   "phoneFile": "ANA_p05_phone.glb",
+   "poster": "./models/ANA_poster.jpg",
+   "bytes": {
+    "full": 2301264,
+    "phone": 462400
+   },
+   "scene": {
+    "site": "site_ANA.glb",
+    "items": "scene_ANA.json",
+    "walk": "walk_ANA.bin",
+    "start": [
+     1.0,
+     5.0,
+     0
+    ],
+    "hide": []
+   },
+   "opening": "apart",
+   "lamps": [
+    [
+     -1.8,
+     2.2,
+     0
+    ],
+    [
+     2,
+     2.4,
+     0.4
+    ],
+    [
+     0,
+     3,
+     -7
+    ]
+   ],
+   "lift": [
+    0,
+    0,
+    0.06,
+    0,
+    0.32,
+    0.6,
+    0.88,
+    1.2,
+    1.5,
+    0.12
+   ],
+   "tour": [
+    {
+     "pos": [
+      1.9,
+      1.45,
+      5.1
+     ],
+     "at": [
+      -0.2,
+      3.5,
+      0
+     ],
+     "fov": 78,
+     "layers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "text": "The frame: portals, bracing and floor stand on their own."
+    },
+    {
+     "pos": [
+      13.5,
+      5.0,
+      21.5
+     ],
+     "at": [
+      0,
+      7.2,
+      0
+     ],
+     "fov": 52,
+     "pull": 0.9,
+     "text": "The layers: frame, panels, skin and roof come apart one by one."
+    },
+    {
+     "pos": [
+      6.7,
+      2.6,
+      3.7
+     ],
+     "at": [
+      4.2,
+      2.45,
+      1.2
+     ],
+     "fov": 40,
+     "layers": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "text": "The joint: members meet in one node."
+    }
+   ],
+   "pullBack": 0.42
+  }
+ ]
+}
