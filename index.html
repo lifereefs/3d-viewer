@@ -27,7 +27,7 @@
     <div id="walkbox" class="modebox" role="group" aria-label="Walk" hidden><div><p id="walktip" role="status"></p><p class="small">Concept walkthrough — an illustration, not an engineered prototype</p></div><button type="button" id="walkend" class="btn">Leave walk</button></div>
     <div id="pad" class="pad" aria-hidden="true" hidden><span id="knob"></span></div>
     <div id="pullbox" class="modebox" role="group" aria-label="Pull it apart" hidden><label for="pullrange">Pull it apart</label><input type="range" id="pullrange" class="scrub" min="0" max="1000" value="0"><button type="button" id="pullend" class="btn">Put it back</button></div>
-    <div id="actions" class="actions" hidden><button type="button" id="tour" class="btn main">Take the tour</button><button type="button" id="walk" class="btn" disabled>Walk</button><button type="button" id="pull" class="btn">Pull it apart</button><button type="button" id="dusk" class="btn" aria-pressed="false">Dusk</button></div>
+    <div id="actions" class="actions" hidden><button type="button" id="tour" class="btn main">Take the tour</button><button type="button" id="walk" class="btn" disabled>Walk</button><button type="button" id="pull" class="btn">Pull it apart</button><button type="button" id="dusk" class="btn" aria-pressed="false">Dusk</button><button type="button" id="more" class="btn" aria-expanded="false" aria-controls="dockwrap">More</button></div>
     <div id="picker" class="picker">
       <h1>Choose a model</h1>
       <div class="picks">
@@ -48,7 +48,7 @@
         <button type="button" class="btn seg" data-model="SHA" aria-pressed="false" aria-label="Sharp-angled">Sharp-angled</button>
         <button type="button" class="btn seg" data-model="ANA" aria-pressed="false" aria-label="Anatomy model">Anatomy model</button>
       </div>
-      <button type="button" id="home" class="btn" aria-label="All models">All models</button>
+      <button type="button" id="home" class="btn" aria-label="All models"><span class="lbl">All models</span><span class="arrow" aria-hidden="true"></span><span id="mname" class="mname"></span></button>
       <button type="button" id="reset" class="btn" aria-label="Reset view">Reset view</button>
     </div>
   </header>
@@ -57,6 +57,7 @@
 
   <div id="dockwrap" hidden>
   <section class="dock" aria-label="Construction sequence controls">
+    <div id="tools" class="tools"></div>
     <div class="transport">
       <button type="button" id="play" class="btn play" aria-label="Pause">Pause</button>
       <input type="range" id="scrub" class="scrub" min="0" max="1000" step="1" value="0" aria-label="Scrub the construction sequence">

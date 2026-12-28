@@ -33,6 +33,8 @@ const ui = {
 };
 
 const small = () => Math.min(window.innerWidth, window.innerHeight) <= 480 || window.matchMedia('(max-width: 480px)').matches;
+// one-row controls with a sheet: phones and narrow frames
+const compactQ = window.matchMedia('(max-width: 640px), (max-height: 480px)');
 const phone = window.matchMedia('(pointer: coarse)').matches && small();
 // lighter model files on phones and low-memory devices (config phoneFile per model)
 const lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
@@ -132,9 +134,10 @@ function resize() {
   const w = ui.canvas.clientWidth || 1, h = ui.canvas.clientHeight || 1;
   applyQuality();
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
+  camera.aspect = w / h; if (camera.view && camera.view.enabled) { camera.clearViewOffset(); slide = 0; }
   camera.updateProjectionMatrix();
-  if (cur) fitLimits(cur);
+  if (cur && home && !walking && !pullOn && stop < 0 && !flight && !userMoved && Math.abs(Math.log(camera.aspect / home.aspect)) > 0.08) frame(cur);
+  else if (cur) fitLimits(cur);
 }
 new ResizeObserver(resize).observe(ui.canvas);
 window.addEventListener('resize', resize);
@@ -228,6 +231,16 @@ function prepare(gltf, def) {
   for (const r of meshes) if (r.stage) box.expandByObject(r.mesh, true);
   if (box.isEmpty()) box.setFromObject(root);
   const focus = box.clone();
+  // points of the main building (frame, skin, roofs), used to fit it to the picture
+  const hero = [], hr = def.camera && def.camera.hero, hv = new THREE.Vector3();
+  for (const r of meshes) {
+    if (r.stage < (hr ? 4 : 1) || r.off) continue;
+    const pp = r.mesh.geometry.attributes.position, st = Math.max(1, Math.floor(pp.count / 60));
+    for (let i = 0; i < pp.count; i += st) {
+      hv.fromBufferAttribute(pp, i).applyMatrix4(r.mesh.matrixWorld);
+      if (!hr || (hv.x > hr[0] && hv.x < hr[1] && hv.z > hr[2] && hv.z < hr[3])) hero.push([hv.x, hv.y, hv.z, r.stage]);
+    }
+  }
 
   const windows = [];
   const wdef = clip ? (def.clipWindows || clipWindows(clip, root)) : def.windows;   // a clip brings its own timeline
@@ -265,7 +278,7 @@ function prepare(gltf, def) {
       for (let p = r.mesh; p && p !== root.parent; p = p.parent) if (unitOf.has(p)) { r.unit = unitOf.get(p); break; }
     }
   }
-  return { id: def.id, def, root, mixer, action, duration, meshes, units, box, focus, windows, clipNames: gltf.animations.map((a) => a.name) };
+  return { id: def.id, def, root, mixer, action, duration, meshes, units, box, focus, hero, windows, clipNames: gltf.animations.map((a) => a.name) };
 }
 
 // stage windows read from the clip: per stage, first to last key of the tracks that drive that stage's nodes
@@ -343,6 +356,23 @@ function applyVisibility() {
 
 // ---------- camera framing ----------
 let home = null;
+// camera place from which the given points fill the free part of the picture; dir = from the target to the camera
+function fitView(pts, dir, fill, inset) {
+  const f = dir.clone().normalize(), r = new THREE.Vector3(0, 1, 0).cross(f).normalize(), u = f.clone().cross(r), tan = Math.tan(THREE.MathUtils.degToRad(20)), H = ui.canvas.clientHeight || 1;
+  const P = pts.map((p) => [p[0] * r.x + p[1] * r.y + p[2] * r.z, p[0] * u.x + p[1] * u.y + p[2] * u.z, p[0] * f.x + p[1] * f.y + p[2] * f.z]);
+  const mid = (i) => (Math.min(...P.map((q) => q[i])) + Math.max(...P.map((q) => q[i]))) / 2;
+  const free = 1 - (inset[0] + inset[1]) / H, off = (inset[1] - inset[0]) / H;
+  let x = mid(0), y = mid(1), d = 60; const z = mid(2);
+  for (let k = 0; k < 24; k++) {
+    let a = 9, b = -9, c = 9, e = -9;
+    for (const q of P) { const w = Math.max(d - (q[2] - z), 1) * tan, sx = (q[0] - x) / w / camera.aspect, sy = (q[1] - y) / w; a = Math.min(a, sx); b = Math.max(b, sx); c = Math.min(c, sy); e = Math.max(e, sy); }
+    x += (a + b) / 2 * d * tan * camera.aspect; y += ((c + e) / 2 - off) * d * tan;
+    d *= Math.pow(Math.max((b - a) / 2 / fill[0], (e - c) / 2 / (fill[1] * free)), 0.8);
+  }
+  const target = new THREE.Vector3().addScaledVector(r, x).addScaledVector(u, y).addScaledVector(f, z);
+  return { target, pos: target.clone().addScaledVector(f, d) };
+}
+const insets = () => (compactQ.matches ? [54, 84] : [66, 60]);        // px kept free for the bars, top and bottom
 function frame(m) {
   const cam = m.def.camera || {};
   const size = m.focus.getSize(new THREE.Vector3());
@@ -354,8 +384,9 @@ function frame(m) {
   const fov = THREE.MathUtils.degToRad(camera.fov);
   const fit = radius / Math.sin(Math.min(fov, fov * camera.aspect) / 2);
   const dist = fit * (camera.aspect < 1 ? (cam.fitPortrait || 0.78) : (cam.fit || 0.62));
-  const dir = new THREE.Vector3().fromArray(cam.dir || [1, 0.9, 1.25]).normalize();
-  home = { target, pos: target.clone().addScaledVector(dir, dist), radius, ground, close: null };
+  const narrow = camera.aspect < 1, dir = new THREE.Vector3().fromArray((narrow && cam.dirPortrait) || cam.dir || [1, 0.9, 1.25]).normalize();
+  home = { target, pos: target.clone().addScaledVector(dir, dist), radius, ground, close: null, aspect: camera.aspect };
+  if (m.hero.length) { const v = fitView(m.hero, dir, narrow ? [0.95, 0.9] : compactQ.matches ? [0.8, 1] : (cam.fill || [0.7, 0.9]), insets()); home.pos = v.pos; target.copy(v.target); }
   if (cam.close) {
     const sph = new THREE.Spherical().setFromVector3(home.pos.clone().sub(target));
     const portrait = camera.aspect < 1;     // narrow screens: a gentler move so the form stays in frame
@@ -475,7 +506,7 @@ function currentStage() {
 function stageAt(t) {
   // the latest stage that has started (a clip may leave gaps between stage windows)
   let cs = 0;
-  for (let s = 1; s <= 9; s++) { const w = cur.windows[s]; if (w[1] > w[0] && t >= w[0]) cs = s; }
+  for (let s = 1; s <= 9; s++) { const w = cur.windows[s]; if (w[1] > w[0] && t >= w[0] && (!cs || w[0] >= cur.windows[cs][0])) cs = s; }
   return cs;
 }
 let lastStage = -1;
@@ -558,7 +589,7 @@ async function switchModel(id) {
   }
   if (token !== switching) return;
   leaveModes(''); if (cur) { scene.remove(cur.root); hideDress(cur); if (cur.batches) cur.batches.forEach((b) => { b.visible = false; }); }
-  cur = m; height = m.focus.getSize(new THREE.Vector3()).y; ui.walk.disabled = !m.walk;
+  cur = m; $('mname').textContent = def.label; height = m.focus.getSize(new THREE.Vector3()).y; ui.walk.disabled = !m.walk;
   scene.add(m.root);
   applyQuality();
   for (let s = 1; s <= 9; s++) {
@@ -716,7 +747,7 @@ function tick() {
   idle();
   if (flight) stepFlight(dt); else if (walking) stepWalk(dt); else { cameraMove(); controls.update(); clampView(); keepOutOfWalls(); }
   renderer.shadowMap.autoUpdate = playing || pullOn || pullTo !== null || !!apart;
-  fogFor(); speedCheck();
+  fogFor(); speedCheck(); slideView();
   syncUI();
   renderer.render(scene, camera);
 }
@@ -761,37 +792,38 @@ const still = () => cur && cur.batches && finished && t >= cur.duration - 1e-3;
 const LIFT = [0, 0, 0.05, 0, 0.42, 0.74, 1.06, 1.62, 2.12, 0.14];
 let pullOn = false, pullK = 0, pullTo = null, height = 8;
 function setPull(k) { pullK = k; if (!cur) return; const L = cur.def.lift || LIFT; if (cur.batches) for (const b of cur.batches) b.position.y = (L[b.userData.stage] || 0) * height * k; if (document.activeElement !== ui.pullr || pullTo !== null) ui.pullr.value = String(Math.round(k * 1000)); ui.pullr.setAttribute('aria-valuetext', Math.round(k * 100) + '%'); }
-function pullView(k) {
-  const H = home, d = H.pos.clone().sub(H.target), up = height * (cur.def.lift ? Math.max(...cur.def.lift) : 2.12) * k * 0.5, port = camera.aspect < 1;
-  const el = new THREE.Spherical().setFromVector3(d); el.phi = Math.min(el.phi + 0.12 * k, 1.42); el.radius *= 1 + k * (cur.def.pullBack || (port ? 1.0 : 1.25)); return [H.target.clone().add(new THREE.Vector3(0, up, 0)).add(new THREE.Vector3().setFromSpherical(el)), H.target.clone().add(new THREE.Vector3(0, up, 0))];
+function pullView() {
+  const L = cur.def.lift || LIFT, pts = cur.hero.map((p) => [p[0], p[1] + (L[p[3]] || 0) * height, p[2]]), sp = new THREE.Spherical().setFromVector3(home.pos.clone().sub(home.target)); sp.phi = Math.min(sp.phi + 0.12, 1.42);
+  const v = fitView(pts, new THREE.Vector3().setFromSpherical(sp), camera.aspect < 1 ? [0.95, 0.96] : [0.8, 0.94], compactQ.matches ? [50, 92] : [66, 74]); return [v.pos, v.target];
 }
 function startPull(k = 1) {
   if (!cur) return; leaveModes('pull'); pullOn = true; special = { tour: true }; userMoved = true; fitLimits(); finished = true; seek(cur.duration); setPlayLabel(); setLayers(null); applyVisibility();
-  ui.pullbox.hidden = false; ui.actions.hidden = true; const [p, a] = pullView(1); flyTo(p, a, 40, 2.4); pullTo = k; emit('pull_apart'); ui.pullr.focus({ preventScroll: true });
+  ui.pullbox.hidden = false; ui.actions.hidden = true; const [p, a] = pullView(); flyTo(p, a, 40, 2.4); pullTo = k; emit('pull_apart'); ui.pullr.focus({ preventScroll: true });
 }
 function stopPull(back = true) { if (!pullOn) { if (pullK) setPull(0); return; } pullOn = false; ui.pullbox.hidden = true; ui.actions.hidden = false; if (back) { pullTo = 0; flyTo(home.pos, home.target, 40, 2.0, () => { setPull(0); pullTo = null; resetView(); applyVisibility(); }, () => { setPull(0); pullTo = null; if (stop < 0 && !walking) resetView(); applyVisibility(); }); } else { pullTo = null; setPull(0); applyVisibility(); } }
 ui.pull.addEventListener('click', () => startPull());
-$('pullend').addEventListener('click', () => { stopPull(); ui.pull.focus({ preventScroll: true }); });
+$('pullend').addEventListener('click', () => { stopPull(); focusBack(ui.pull); });
 ui.pullr.addEventListener('input', () => { pullTo = null; setPull(Number(ui.pullr.value) / 1000); });
 // walk at eye height
+const focusBack = (el) => (compactQ.matches ? $('more') : el).focus({ preventScroll: true });      // the button itself is in the closed sheet on phones
 let walking = null; const EYE = 1.65, held = new Set(), padV = { x: 0, y: 0 };
 function startWalk() {
   if (!cur || !cur.walk) return; leaveModes('walk');
   const w = cur.def.scene.start; finished = true; seek(cur.duration); setPlayLabel(); setLayers(null); special = { tour: true }; userMoved = true; fitLimits(); applyVisibility();
   const f = cur.walk.floor(w[0], w[1]) ?? 0; walking = { x: w[0], z: w[1], yaw: THREE.MathUtils.degToRad(w[2]), pitch: 0.03, y: f, step: 0 };
-  controls.enabled = false; ui.walkbox.hidden = false; ui.actions.hidden = true; ui.pad.hidden = false; document.body.classList.add('walking');
+  controls.enabled = false; ui.walkbox.hidden = false; ui.actions.hidden = true; ui.pad.hidden = false; document.body.classList.add('walking'); touchMode();
   $('walktip').textContent = window.matchMedia('(pointer: coarse)').matches ? 'Move with the round pad. Drag the picture to look around.' : 'Move with the arrow keys or W A S D. Drag to look around.';
   const e = walkEye(); flyTo(e.p, e.a, walkFov(), 1.8, () => { if (walking) walking.live = true; }); emit('walk_start'); ui.canvas.focus({ preventScroll: true });
 }
 const walkFov = () => (camera.aspect < 1 ? 78 : 62);
 function walkEye() { const w = walking, p = new THREE.Vector3(w.x, w.y + EYE, w.z), c = Math.cos(w.pitch); return { p, a: p.clone().add(new THREE.Vector3(-Math.sin(w.yaw) * c, Math.sin(w.pitch), -Math.cos(w.yaw) * c).multiplyScalar(3)) }; }
 function stopWalk(back = true) {
-  if (!walking) return; walking = null; held.clear(); padV.x = padV.y = 0; ui.knob.style.transform = ''; controls.enabled = true; ui.walkbox.hidden = true; ui.pad.hidden = true; ui.actions.hidden = false; document.body.classList.remove('walking'); camera.up.set(0, 1, 0);
+  if (!walking) return; walking = null; held.clear(); padV.x = padV.y = 0; ui.knob.style.transform = ''; controls.enabled = true; ui.walkbox.hidden = true; ui.pad.hidden = true; ui.actions.hidden = false; document.body.classList.remove('walking'); touchMode(); camera.up.set(0, 1, 0);
   if (back) flyTo(home.pos, home.target, 40, 2.2, resetView, () => { if (stop < 0 && !pullOn && !walking) resetView(); });
 }
-ui.walk.addEventListener('click', startWalk); $('walkend').addEventListener('click', () => { stopWalk(); ui.walk.focus({ preventScroll: true }); });
+ui.walk.addEventListener('click', startWalk); $('walkend').addEventListener('click', () => { stopWalk(); focusBack(ui.walk); });
 const KEYS = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'tl', ArrowRight: 'tr', KeyA: 'l', KeyD: 'r', ShiftLeft: 'fast', ShiftRight: 'fast' };
-document.addEventListener('keydown', (ev) => { if (walking && KEYS[ev.code] && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { held.add(KEYS[ev.code]); ev.preventDefault(); ev.stopPropagation(); } if (ev.key === 'Escape') { if (walking) { stopWalk(); ui.walk.focus({ preventScroll: true }); } else if (pullOn) { stopPull(); ui.pull.focus({ preventScroll: true }); } } }, true);
+document.addEventListener('keydown', (ev) => { if (walking && KEYS[ev.code] && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { held.add(KEYS[ev.code]); ev.preventDefault(); ev.stopPropagation(); } if (ev.key === 'Escape') { if (walking) { stopWalk(); focusBack(ui.walk); } else if (pullOn) { stopPull(); focusBack(ui.pull); } } }, true);
 document.addEventListener('keyup', (ev) => { if (KEYS[ev.code]) held.delete(KEYS[ev.code]); }); window.addEventListener('blur', () => held.clear());
 let look = null;
 ui.canvas.addEventListener('pointerdown', (ev) => { if (walking && !look) { look = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; try { ui.canvas.setPointerCapture(ev.pointerId); } catch (e) { /* a synthetic pointer */ } } });
@@ -820,10 +852,38 @@ controls.autoRotateSpeed = 0.42;
 function idle() { controls.autoRotate = !calm && !!cur && finished && !playing && !flight && !special && !walking && !pullOn && stop < 0 && performance.now() - lastTouch > 9000; }
 // the ground fades into the sky instead of ending
 function fogFor() { if (!home || (special && special.flat)) return; const d = camera.position.distanceTo(home.target); scene.fog.near = d * 0.8 + 34; scene.fog.far = Math.max(d + 100, 118); }
+// phones: one slim row (tour, more); everything else sits in a sheet above it
+const more = $('more'), home0 = [];
+function sheet(on) { document.body.classList.toggle('sheet', on); more.setAttribute('aria-expanded', String(on)); more.textContent = on ? 'Close' : 'More'; }
+function arrange() {
+  const c = compactQ.matches, tools = $('tools'), dock = document.querySelector('.dock');
+  sheet(false);
+  if (c && !home0.length) {
+    for (const [el, to] of [[ui.walk, tools], [ui.pull, tools], [ui.dusk, tools], [ui.reset, tools], [document.querySelector('.switch'), dock], [document.querySelector('.foot'), $('stage')]]) { home0.push([el, el.parentNode, el.nextSibling]); to.appendChild(el); }
+  } else if (!c && home0.length) while (home0.length) { const [el, p, n] = home0.pop(); p.insertBefore(el, n); }
+  touchMode();
+}
+// inside another page an upright swipe on the picture scrolls that page; a sideways drag turns the model
+function touchMode() { ui.canvas.style.touchAction = window.parent !== window && !walking ? 'pan-y' : 'none'; }
+// the picture slides up while the sheet is open, so the model stays in view
+let slide = 0;
+function slideView() {
+  const open = compactQ.matches && document.body.classList.contains('sheet'), h = ui.canvas.clientHeight, w = ui.canvas.clientWidth, i = insets();
+  const goal = open ? Math.min(Math.max((h - i[1] - document.querySelector('.dock').getBoundingClientRect().top + ui.canvas.getBoundingClientRect().top) / 2, 0), h * (h > w ? 0.26 : 0.1)) : 0;
+  if (slide === goal) return;
+  slide = calm || Math.abs(goal - slide) < 0.5 ? goal : slide + (goal - slide) * 0.18;
+  if (slide) camera.setViewOffset(w, h, 0, slide, w, h); else camera.clearViewOffset();
+}
+let scrubT = 0; ui.scrub.addEventListener('input', () => { document.body.classList.add('scrubbing'); clearTimeout(scrubT); scrubT = setTimeout(() => document.body.classList.remove('scrubbing'), 1100); });
+more.addEventListener('click', () => sheet(!document.body.classList.contains('sheet')));
+for (const el of [ui.walk, ui.pull, ui.tour, ui.reset, ...ui.seg]) el.addEventListener('click', () => sheet(false));
+ui.canvas.addEventListener('pointerdown', () => sheet(false));
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && document.body.classList.contains('sheet')) { sheet(false); more.focus(); } });
+compactQ.addEventListener('change', arrange); arrange();
 // picker: three pictures at the start
-function pick(id) { ui.picker.hidden = true; $('dockwrap').hidden = false; $('top').hidden = false; ui.actions.hidden = false; switchModel(id); emit('pick_' + id); ui.canvas.focus({ preventScroll: true }); }
+function pick(id) { sheet(false); ui.picker.hidden = true; $('dockwrap').hidden = false; $('top').hidden = false; ui.actions.hidden = false; switchModel(id); emit('pick_' + id); ui.canvas.focus({ preventScroll: true }); }
 document.querySelectorAll('.pick').forEach((b) => b.addEventListener('click', () => pick(b.dataset.model)));
-$('home').addEventListener('click', () => { leaveModes(''); if (home) resetView(); ui.picker.hidden = false; $('dockwrap').hidden = true; $('top').hidden = true; ui.actions.hidden = true; ui.hint.hidden = true; document.querySelector('.pick').focus({ preventScroll: true }); });
+$('home').addEventListener('click', () => { sheet(false); leaveModes(''); if (home) resetView(); ui.picker.hidden = false; $('dockwrap').hidden = true; $('top').hidden = true; ui.actions.hidden = true; ui.hint.hidden = true; document.querySelector('.pick').focus({ preventScroll: true }); });
 // speed check: a slow device gets a lower resolution first, then fewer small plants
 const fps = { n: 0, t0: 0, done: 0 };
 function speedCheck() {

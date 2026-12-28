@@ -130,3 +130,74 @@ html, body { margin: 0; height: 100%; background: var(--sky); color: var(--ink);
   .pad { bottom: 84px; right: 16px; }
 }
 @media (max-width: 480px) { .top { grid-template-columns: 1fr auto auto; grid-template-areas: "badge home reset" "switch switch switch"; } #home { grid-area: home; padding: 0 10px; font-size: 13px; } .badge { white-space: normal; font-size: 11px; } }
+
+/* ---------- phones and narrow frames: the model fills the frame, one slim row, the rest in a sheet ---------- */
+.mname, .arrow, #more, .tools { display: none; }
+@media (max-width: 640px), (max-height: 480px) {
+  .mname, #more { display: inline-block; }
+  #home .lbl { display: none; }
+  .btn { min-height: 44px; }
+  .top, .top-right { display: flex; flex-wrap: nowrap; }
+  .top { align-items: center; padding: calc(6px + var(--safe-t)) 8px 0; }
+  .top-right { order: -1; }
+  #home { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; font-size: clamp(14px, 4vw, 16px); white-space: nowrap; flex: none; border-color: transparent; background: rgba(250,252,253,.72); border-radius: 22px; }
+  .arrow { display: block; width: 22px; height: 22px; position: relative; }
+  .arrow::before { content: ""; position: absolute; left: 9px; top: 6px; width: 9px; height: 9px; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
+  .badge { font-size: 11px; padding: 4px 8px; white-space: nowrap; background: rgba(250,252,253,.66); border: 0; border-radius: 12px; color: #33404b; }
+
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(to top, rgba(250,252,253,.85) 18px, rgba(250,252,253,0)); pointer-events: none; }
+  .foot { position: absolute; left: 6px; right: 6px; bottom: calc(5px + var(--safe-b)); font-size: clamp(9.5px, 2.85vw, 12px); line-height: 14px; color: #2c3843; text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px #fff; pointer-events: none; z-index: 1; }
+  .walking .foot { display: none; }
+  .actions { left: 0; right: 0; bottom: calc(24px + var(--safe-b)); justify-content: center; gap: 8px; flex-wrap: nowrap; pointer-events: none; z-index: 2; }
+  .actions .btn { flex: 0 0 auto; padding: 0 20px; font-size: 15px; border-radius: 22px; pointer-events: auto; background: rgba(250,252,253,.82); border-color: rgba(31,42,51,.14); }
+  .actions .btn.main { background: var(--accent); border-color: var(--accent); }
+  #more { min-width: 84px; }
+
+  #dockwrap { position: absolute; left: 0; right: 0; bottom: calc(76px + var(--safe-b)); padding: 0 8px; visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .18s, transform .18s, visibility .18s; pointer-events: none; z-index: 2; }
+  .sheet #dockwrap { visibility: visible; opacity: 1; transform: none; pointer-events: auto; }
+  .dock { max-width: 520px; margin: 0 auto; padding: 8px; gap: 8px; border: 1px solid var(--line); border-radius: 14px; background: rgba(250,252,253,.94); max-height: calc(100vh - 140px); overflow-y: auto; }
+  #reset, #home, .badge, .switch { grid-area: auto; }
+  .tools { display: flex; gap: 6px; flex: none; } .tools .btn { flex: 1 1 auto; }
+  .transport, .dock .switch { flex: none; }
+  .tools .btn { padding: 0 9px; min-width: 0; font-size: 13px; white-space: nowrap; }
+  .switch { display: flex; } .switch .seg { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 13px; white-space: nowrap; }
+  .play { min-width: 76px; }
+  .stages { display: flex; overflow-x: auto; scrollbar-width: none; gap: 5px; padding: 0; flex: none; }
+  .stage-btn, .stages .stage-btn { flex: 0 0 auto; min-height: 44px; padding: 0 12px; font-size: 13px; }
+
+  .hint { top: auto; bottom: calc(84px + var(--safe-b)); transform: translateX(-50%); font-size: 13px; padding: 8px 14px; border-radius: 18px; white-space: nowrap; }
+  .loading { padding-bottom: 32px; }
+  .tourbox { left: 8px; right: 8px; bottom: calc(24px + var(--safe-b)); max-width: 520px; margin: 0 auto; padding: 10px 8px 8px 12px; background: rgba(250,252,253,.9); z-index: 2; }
+  .tourbox p { font-size: 14px; line-height: 1.35; margin-bottom: 6px; } .tourbtns { gap: 6px; } .tourbtns .btn { padding: 0 12px; font-size: 14px; }
+  .modebox { left: 8px; right: 8px; bottom: calc(24px + var(--safe-b)); max-width: 520px; margin: 0 auto; padding: 6px 6px 6px 12px; gap: 10px; font-size: 13px; justify-content: space-between; background: rgba(250,252,253,.9); z-index: 2; }
+  #walkbox { bottom: calc(8px + var(--safe-b)); } .modebox .small { font-size: 10.5px; }
+  .modebox .btn { padding: 0 12px; font-size: 13px; }
+  #pullbox { width: auto; } #pullbox .scrub { min-width: 60px; }
+  .pad { width: 104px; height: 104px; right: 14px; bottom: calc(82px + var(--safe-b)); background: rgba(250,252,253,.4); } .pad span { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+
+  /* start: three rows, all in view */
+  .picker { justify-content: center; gap: 8px; padding: 10px 12px; overflow: auto; }
+  .picker h1 { font-size: 21px; flex: none; } .picker p { font-size: 12px; flex: none; }
+  .picks { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(64px, 1fr)); gap: 9px; flex: 1 1 auto; min-height: 0; max-height: 620px; width: min(520px, 100%); }
+  .pick { display: flex; align-items: stretch; min-height: 0; position: relative; }
+  .pick img { flex: 0 0 50%; width: 50%; height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+  .pick span { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 0 26px 0 12px; font-size: clamp(14.5px, 4.2vw, 18px); line-height: 1.2; }
+  .pick::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -5px; border-right: 2.5px solid var(--accent); border-top: 2.5px solid var(--accent); transform: rotate(45deg); }
+}
+/* tall phones: all nine layers in view */
+@media (max-width: 640px) and (min-height: 620px) { .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } .stages .stage-btn { padding: 0 4px; } }
+/* phones on their side */
+@media (max-height: 480px) and (min-width: 560px) {
+  .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); width: 100%; max-width: 900px; }
+  .pick { flex-direction: column; } .pick img { flex: 1 1 0; width: 100%; height: 0; } .pick span { flex: 0 0 44px; padding: 0 28px 0 14px; } .pick::after { top: auto; bottom: 18px; }
+  .dock { max-width: 660px; display: grid; grid-template-columns: 1fr 1fr; } .stages { grid-column: 1 / -1; order: 3; }
+  .transport { order: 2; grid-column: 1 / -1; } .switch { order: 1; } .tools { order: 0; }
+  .pad { bottom: calc(76px + var(--safe-b)); }
+}
+/* low frames: the sheet stays small, its last row scrolls in */
+@media (max-width: 640px) and (max-height: 559px) { .dock { max-height: 178px; } }
+/* while the slider moves, only the slider is drawn, so the model can be seen */
+@media (max-width: 640px), (max-height: 480px) {
+  .dock { transition: background .2s; } .dock > * { transition: opacity .2s; }
+  .scrubbing .dock { background: transparent; border-color: transparent; } .scrubbing .dock > :not(.transport) { opacity: 0; }
+}
